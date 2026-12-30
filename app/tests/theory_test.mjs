@@ -21,6 +21,15 @@ for (const h of tables.factory) {
   const back = Buffer.from(J.encode(J.fromHex(h))).toString("hex");
   if (back !== h) { fails++; console.log("FAIL factory jam round trip", J.fromHex(h).name); }
 }
+// Distinguish the two 18-step percussion lanes, including the last step of each.
+const palio = J.fromHex(tables.factory[160]);
+const toggles = [0x01, 0x80, 0x02, 0x08, 0x40, 0x03];
+palio.palioToggle = toggles;
+const edited = J.encode(palio);
+if (edited.length !== 192 || edited.slice(82, 88).join() !== toggles.join() ||
+    J.decode(edited).palioToggle.join() !== toggles.join()) {
+  fails++; console.log("FAIL edited Palio percussion round trip");
+}
 const modes = JSON.parse(fs.readFileSync(new URL("./modes.json", import.meta.url)));
 for (const [i, m, want] of modes) {
   const j = J.fromHex(tables.factory[i]);

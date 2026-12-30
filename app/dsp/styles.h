@@ -172,6 +172,12 @@ static const groove_t GROOVES[] = {
      R9("x...x...x...x...", 0, "....x.......x...", "o.x.o.xxo.x.o.xx", 0, 0, 0, 0, "..o...o...o...o."),
      R9("x...x...x...", 0, "........x...", "o.x.o.x.o.x."  , 0, 0, 0, 0, 0),
      R9("x.....x.....", 0, "......x.....", "o.x.o.x.o.x.", 0, 0, 0, 0, 0)},
+    /* In 9/8 the first twelve sixteenths use T, then the last six use C. */
+    {"PALIO", 0, 0, FILL_LIGHT, 0,
+     R9("X.......x.......", 0, "....X.......X.o.", 0, 0, 0, 0, 0, 0),
+     R9("X.......x.......", 0, "....X.o.....X.o.", 0, 0, 0, 0, 0, 0),
+     R9("X.......X...", 0, "..o.X.....o.", 0, 0, 0, 0, 0, 0),
+     R9("............", 0, "X...o.......", 0, 0, 0, 0, 0, 0)},
 };
 #define NGROOVES (sizeof(GROOVES) / sizeof(GROOVES[0]))
 
@@ -208,6 +214,7 @@ static const bstyle_t BSTYLES[] = {
     {"OFFBEAT", 50, 0, 0, "..R...R...R...R.", "..R...R...R.", "..R...R...R."},
     {"GALLOP", 55, 0, 0, "R.RRR.RRR.RRR.RR", "R.RRR.RRR.RR", "R.RRR.RRR.RR"},
     {"LOCKED", 50, 1, 0, "R..R..R.d.R..8A.", "R..R..R.dA..", "R..R.dR..8A."},
+    {"PALIO BASS", 75, 0, 0, "R---5---R---5-..", "R---5-..R---", "5-..8......."},
 };
 #define NBSTYLES (sizeof(BSTYLES) / sizeof(BSTYLES[0]))
 
@@ -243,6 +250,7 @@ static const cstyle_t CSTYLES[] = {
     {"AFRO", 35, 0, ".s.ss.s..s.ss.s.", ".s.ss.s..s.s", ".s.ss..s.ss."},
     {"RIPPLE", 100, 0, "1234543212345432", "123454321234", "123454321234"},
     {"BLOCKS", 95, 0, "x---x---x---x---", "x---x---x---", "x-----x-----"},
+    {"BAGLAMAS", 42, 0, "..u...x...u...x.", "..u...x...u.", "..x.u......."},
 };
 #define NCSTYLES (sizeof(CSTYLES) / sizeof(CSTYLES[0]))
 

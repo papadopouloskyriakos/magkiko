@@ -24,6 +24,7 @@ static const meter_t METERS[JT_METER_N] = {
     {"2/4", 2, {4, 4}, 1, {{FAM_S, 0, 8}}},
     {"5/4", 5, {4, 4, 4, 4, 4}, 2, {{FAM_T, 0, 12}, {FAM_S, 8, 8}}},
     {"7/8", 3, {4, 4, 6}, 2, {{FAM_S, 0, 8}, {FAM_C, 0, 6}}},
+    {"9/8", 4, {4, 4, 4, 6}, 2, {{FAM_T, 0, 12}, {FAM_C, 0, 6}}},
 };
 #define MAX_BAR 24
 
@@ -98,13 +99,16 @@ static jt_jam_t jam;
 static jt_settings_t settings = {0, 1, 1, 0, P_SOLO, 0, 90, 0, 75, 1, 25, 0};
 static jt_status_t st;
 
+/* One tick spans SR * 60 * 10 units so a tempo in tenths advances by an integer per frame. */
+#define TICK_UNITS ((int64_t)JT_SR * 600)
+
 static struct {
     uint8_t playing, ext, ending, end_bar, want_play, want_stop, want_fill, want_restart, ext_wait;
     int8_t want_part;
-    float pos;                           /* tick position (from the start of bar 0; negative: counting in) */
+    int64_t pos, cap;
+    uint32_t units_per_frame;
     int32_t next_tick;                   /* the next whole tick to act on */
     float rate;                          /* ticks a sample */
-    float cap;                           /* following a clock: the position never passes it */
     int32_t rx;                          /* clock ticks in since START */
     float spt;                           /* samples a tick (the clock's, measured) */
     uint32_t last_rx_t;                  /* plat_ticks24 of the last tick in */
@@ -234,6 +238,27 @@ static int drum_vel(char ch, int energy, uint32_t *rs)
 
 static char tom_pitch(char ch) { return ch == 'h' || ch == 'H' ? 'h' : ch == 'm' || ch == 'M' ? 'm' : 'l'; }
 
+int jt_palio_stroke(const jt_jam_t *j, int lane, int step)
+{
+    if ((unsigned)lane >= 2 || (unsigned)step >= JT_PALIO_STEPS) return 0;
+    const groove_t *g = &GROOVES[G_PALIO];
+    int row = lane ? DR_R : DR_K;
+    char stroke = pat_at(JT_METER_98, g->s[row], g->t[row], g->c[row], step);
+    int written = stroke && stroke != '.';
+    if (j->palio_toggle[lane][step / 8] & (1u << (step % 8))) {
+        if (written) return 0;
+        return step <= 12 && step % 4 == 0 ? 'X' : 'o';
+    }
+    return written ? stroke : 0;
+}
+
+void jt_palio_set(jt_jam_t *j, int lane, int step, int on)
+{
+    if ((unsigned)lane >= 2 || (unsigned)step >= JT_PALIO_STEPS) return;
+    if (!!jt_palio_stroke(j, lane, step) != !!on)
+        j->palio_toggle[lane][step / 8] ^= 1u << (step % 8);
+}
+
 static void build_bar(void)
 {
     const groove_t *g = &GROOVES[jam.groove % NGROOVES];
@@ -254,6 +279,8 @@ static void build_bar(void)
             const char *S = alt ? g->s2[r] : g->s[r];
             char ch = pat_at(sq.meter, S, g->t[r], g->c[r], s);
             int v, dst = r;
+            if (jam.groove == G_PALIO && sq.meter == JT_METER_98 && (r == DR_K || r == DR_R))
+                ch = jt_palio_stroke(&jam, r == DR_R, s);
             if (!ch || ch == '.')
                 continue;
             v = drum_vel(ch, energy, &rs);
@@ -326,7 +353,7 @@ static void build_bar(void)
                 sq.drum[s][DR_O] = 90;
         }
     }
-    if (sq.crash_next && energy >= 1) {  /* after a fill, a change of part, the start: the crash and the kick */
+    if (sq.crash_next && energy >= 1 && jam.groove != G_PALIO) {  /* after a fill, a change of part, the start: the crash and the kick */
         sq.drum[0][DR_C] = (uint8_t)(energy >= 3 ? 118 : 96);
         if (!sq.drum[0][DR_K])
             sq.drum[0][DR_K] = 100;

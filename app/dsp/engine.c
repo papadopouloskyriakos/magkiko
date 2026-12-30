@@ -238,17 +238,27 @@ static void midi_read(uint32_t n)
             printf("ext off: clock stopped ms %u last %u\n", plat_ms(), sq.clock_ms);
 #endif
             sq.ext = 0;
-            sq.cap = 1e9f;
+            sq.cap = INT64_MAX;
         }
     }
 }
 
 /* ---------------------------------------------------------------- start, stop */
-static float own_rate(void)
+/* Isolate the wide product from loads on pi32v2 (felucca-bsp docs/CPU.md). */
+static __attribute__((noinline)) int64_t tick_position(int32_t tick_index)
 {
-    float bpm = (float)jam.bpm10 * 0.1f;
-    bpm = fm_clampf(bpm, 30.0f, 300.0f);
-    return bpm * (float)JT_PPQN / 60.0f / (float)JT_SR;
+    return tick_index * TICK_UNITS;
+}
+
+static void set_clock_rate(float external_period)
+{
+    if (external_period > 0.0f) {
+        sq.units_per_frame = (uint32_t)((float)TICK_UNITS / external_period + 0.5f);
+    } else {
+        uint32_t tempo = jam.bpm10 < 300 ? 300 : jam.bpm10 > 3000 ? 3000 : jam.bpm10;
+        sq.units_per_frame = tempo * JT_PPQN;
+    }
+    sq.rate = (float)sq.units_per_frame / (float)TICK_UNITS;
 }
 
 static void release_part(int part)
@@ -266,9 +276,10 @@ static void start_now(int count_in, int ext)
     sq.part = 0;
     part_switch(0);
     sq.ext = (uint8_t)ext;
-    sq.pos = count_in ? -(float)(count_in * bar_ticks) : ext ? -0.5f : 0.0f;
-    sq.next_tick = count_in ? (int32_t)sq.pos : 0;
-    sq.cap = ext ? -0.5f : 1e9f;
+    sq.next_tick = -count_in * bar_ticks;
+    sq.pos = tick_position(sq.next_tick);
+    sq.cap = ext ? -TICK_UNITS / 2 : INT64_MAX;
+    if (ext) sq.pos = sq.cap;
     sq.rx = 0;
     sq.ext_wait = (uint8_t)ext;
     sq.want_stop = 0;
@@ -329,13 +340,13 @@ static void commands(void)
                         sq.part_bars++;
                     }
                     sq.next_tick = bars * bt;
-                    sq.pos = (float)sq.next_tick;
+                    sq.pos = tick_position(sq.next_tick);
                 }
             } else {
                 start_now(0, clocked);
             }
             if (clocked) {
-                sq.cap = sq.pos - 0.5f;
+                sq.cap = sq.pos - TICK_UNITS / 2;
                 sq.rx = sq.next_tick;
                 sq.ext_wait = 2;         /* (CONTINUE: the next tick goes on from here) */
                 sq.wait_until = now_s + (uint32_t)(0.6f * (float)JT_SR);
@@ -359,7 +370,7 @@ static void commands(void)
     if (c_stop) {
         c_stop = 0;
         if (sq.playing) {
-            if (settings.stop_mode && !sq.ext && sq.pos >= 0.0f)
+            if (settings.stop_mode && !sq.ext && sq.pos >= 0)
                 sq.want_stop = 1;        /* to the end of the bar, then the last hit */
             else
                 stop_now();
@@ -695,10 +706,7 @@ void jt_render(int32_t *lr, uint32_t n, float gain)
         for (p = 0; p < JP_N; p++)
             part_tone_oct[p] = ((float)jam.tone[p] - 50.0f) * 0.02f;
     }
-    if (sq.spt > 0.0f && sq.clock_ms && !settings.clock_in)
-        sq.rate = 1.0f / sq.spt;         /* a clock comes in: its tempo, even when it never said START */
-    else
-        sq.rate = own_rate();
+    set_clock_rate(sq.clock_ms && !settings.clock_in ? sq.spt : 0.0f);
     if (sq.ext_wait && sq.playing && (int32_t)(now_s - sq.wait_until) > 0 && !nclk) {
         int32_t at = sq.ext_wait == 2 ? sq.next_tick : 0;   /* no clock came: on our own time from here */
 #ifdef JT_DEBUG
@@ -706,10 +714,10 @@ void jt_render(int32_t *lr, uint32_t n, float gain)
 #endif
         sq.ext_wait = 0;
         sq.ext = 0;
-        sq.cap = 1e9f;
-        sq.pos = (float)at;
+        sq.cap = INT64_MAX;
+        sq.pos = tick_position(at);
         sq.next_tick = at;
-        sq.rate = own_rate();
+        set_clock_rate(0.0f);
         if (settings.clock_out)
             midi_out_rt(at ? 0xFBu : 0xFAu);
     }
@@ -722,23 +730,26 @@ void jt_render(int32_t *lr, uint32_t n, float gain)
             if (sq.ext_wait) {           /* the first tick after START: the downbeat (after CONTINUE: where it was) */
                 sq.ext_wait = 0;
                 sq.ext = 1;
-                sq.pos = (float)sq.rx;
+                sq.pos = tick_position(sq.rx);
                 sq.next_tick = sq.rx;
                 if (sq.spt > 0.0f)
-                    sq.rate = 1.0f / sq.spt;
+                    set_clock_rate(sq.spt);
             }
             if (sq.ext && sq.playing) {
-                sq.cap = (float)sq.rx + 0.999f;
-                if (sq.pos < (float)sq.rx)
-                    sq.pos = (float)sq.rx;
+                int64_t received = tick_position(sq.rx);
+                sq.cap = received + TICK_UNITS - 1;
+                if (sq.pos < received)
+                    sq.pos = received;
                 sq.rx++;
             }
         }
         if (ci < nclk && clk_off[ci] - pos < len)
             len = clk_off[ci] - pos;
-        if (sq.playing) {
-            while (sq.playing && !sq.ext_wait && (float)sq.next_tick <= sq.pos) {
+        if (sq.playing && !sq.ext_wait) {
+            int64_t next = tick_position(sq.next_tick);
+            while (sq.playing && next <= sq.pos) {
                 int32_t t = sq.next_tick++;
+                next += TICK_UNITS;
                 tick(t);
                 if (!sq.ext && settings.clock_out && t >= 0) {
                     if (t == 0 && jam.count)
@@ -747,12 +758,9 @@ void jt_render(int32_t *lr, uint32_t n, float gain)
                 }
             }
             if (sq.playing) {
-                float to = (float)sq.next_tick - sq.pos;
-                if (!sq.ext || (float)sq.next_tick <= sq.cap) {
-                    uint32_t k = (uint32_t)(to / (sq.rate > 1e-6f ? sq.rate : 1e-6f)) + 1u;
-                    if (k < len)
-                        len = k;
-                }
+                int64_t gap = next - sq.pos;
+                if (next <= sq.cap && gap < len * sq.units_per_frame)
+                    len = ((uint32_t)gap + sq.units_per_frame - 1) / sq.units_per_frame;
             }
         }
         /* events due in this chunk start it; the next one cuts it */
@@ -792,7 +800,7 @@ void jt_render(int32_t *lr, uint32_t n, float gain)
         tv += plat_ticks24() - t0;
         PLAT_FAR(mix_chunk)(lr + 2u * pos, len);
         if (sq.playing) {
-            sq.pos += sq.rate * (float)len;
+            sq.pos += len * sq.units_per_frame;
             if (sq.ext && sq.pos > sq.cap)
                 sq.pos = sq.cap;
         }
@@ -846,12 +854,13 @@ void jt_init(void)
     fx_init();
     jt_jam_default(&jam);
     sq.comp_v_of = -1;
-    sq.cap = 1e9f;
+    sq.cap = INT64_MAX;
     seq_reset();
 }
 
-_Static_assert(NGROOVES == G_ROCKERS + 1, "jt_ids.h: the grooves");
-_Static_assert(NBSTYLES == B_LOCKED + 1, "jt_ids.h: the bass lines");
-_Static_assert(NCSTYLES == C_BLOCKS + 1, "jt_ids.h: the comping");
+_Static_assert(NGENRES == GN_COUNT, "jt_ids.h: the preset browser genres");
+_Static_assert(NGROOVES == G_PALIO + 1, "jt_ids.h: the grooves");
+_Static_assert(NBSTYLES == B_PALIO + 1, "jt_ids.h: the bass lines");
+_Static_assert(NCSTYLES == C_BAGLAMAS + 1, "jt_ids.h: the comping");
 _Static_assert(NPATCHES == P_SAWLEAD + 1, "jt_ids.h: the sounds");
 _Static_assert(NKITS == K_USER + 1, "jt_ids.h: the kits");

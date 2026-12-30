@@ -236,8 +236,13 @@ static void session_load(void)
         cur_slot = s.slot >= -1 && (s.slot < NUSER || (s.slot >= 0x80 && s.slot - 0x80 < NFACTORY)) ? s.slot : -1;
         jam_dirty = s.dirty ? 1 : 0;
     } else {
-        factory_jam(0, jt_jam());        /* the first start: the first factory jam */
-        cur_slot = 0x80;
+        int initial = 0;
+#ifdef PLAT_WEB
+        /* A fresh local web emulator opens the practice arrangement. */
+        initial = FACTORY_PALIO;
+#endif
+        factory_jam(initial, jt_jam());
+        cur_slot = 0x80 + initial;
         jam_dirty = 0;
     }
     jt_jam_changed(JX_ALL);
@@ -453,7 +458,7 @@ static const char *genre_name(int g) { return g >= NGEN ? "ALL GENRES" : jt_name
 
 /* ================================================================ the UI's state */
 enum { PG_HOME, PG_EDIT, PG_SOUNDS, PG_MIX, PG_TONE, PG_SENDS, PG_OCT, PG_STYLES, PG_FEEL, PG_PART, PG_FLOW, PG_FX,
-       PG_SONG, PG_MIDI, PG_SYSTEM, PG_KEYS, PG_KIT, PG_LINE, PG_N };
+       PG_SONG, PG_MIDI, PG_SYSTEM, PG_KEYS, PG_KIT, PG_LINE, PG_PALIO, PG_N };
 enum { GR_HOME, GR_EDIT, GR_SOUND, GR_GROOVE, GR_FX, GR_GLO };
 
 /* the knobs' settings */
@@ -462,7 +467,7 @@ enum { PR_NONE, PR_TEMPO, PR_KEY, PR_MODE, PR_METER, PR_ENERGY, PR_TAPE, PR_KIT,
        PR_DTUNE, PR_OCT1, PR_OCT2, PR_OCT3, PR_GROOVE, PR_BSTYLE, PR_CSTYLE, PR_SSTYLE, PR_SWING, PR_HUMAN, PR_PUSH,
        PR_COLOR, PR_VAR, PR_REPS, PR_SEED, PR_FILLS, PR_CHAIN, PR_SWITCH, PR_COUNT, PR_REV, PR_SPACE, PR_GLUE, PR_WIDTH,
        PR_CLKIN, PR_CLKOUT, PR_MIDICH, PR_SSIN, PR_STOPMODE, PR_KEYSND, PR_METRO, PR_OUTLVL, PR_CDEG, PR_CQUAL,
-       PR_CBEATS, PR_CBASS, PR_GENRE, PR_KLEVEL, PR_KMONO, PR_KVERB, PR_LNOTE, PR_LVEL, PR_LLEN, PR_LMODE, PR_USB, PR_N };
+       PR_CBEATS, PR_CBASS, PR_GENRE, PR_KLEVEL, PR_KMONO, PR_KVERB, PR_LNOTE, PR_LVEL, PR_LLEN, PR_LMODE, PR_USB, PR_STEP, PR_DOUM, PR_TEK, PR_N };
 
 typedef struct {
     const char *title;
@@ -507,9 +512,12 @@ static const page_t PAGES[PG_N] = {
      {"YOUR OWN SAMPLES, ONE A DRUM,", "FROM THE COMPANION APP.", "KIT: USER ON THE SOUNDS PAGE"}},
     {"MY LINE", GR_GROOVE, {PR_LNOTE, PR_LVEL, PR_LLEN, PR_LMODE},
      {"SELECT: THE STEP. KEYS WRITE", "A NOTE, OCT- A REST, OCT+ HOLDS.", "ARP: A NEW LINE TO START FROM"}},
+    {"PALIO DRUMS", GR_GROOVE, {PR_STEP, PR_DOUM, PR_TEK, PR_NONE},
+     {"K1 PICKS ONE OF 18 STEPS", "K2 DOUM. K3 TEK.", "LEFT OFF. RIGHT ON."}},
 };
 
 static struct {
+    int drum_step;
     int page, last_page[6];
     int edit_part, cursor;
     uint32_t btn, keys;
@@ -597,16 +605,13 @@ static const char *const PR_LABEL[PR_N] = {"", "TEMPO", "KEY", "SCALE", "TIME", 
                                            "COUNT-IN", "REVERB", "SPACE", "GLUE", "WIDTH", "CLOCK IN", "CLOCK OUT",
                                            "CHANNEL", "START/STOP", "STOP", "KEYS SOUND", "CLICK", "OUTPUT", "CHORD",
                                            "TYPE", "BEATS", "BASS NOTE", "GENRE", "LEVEL", "MONO", "REVERB",
-                                           "NOTE", "HOW HARD", "LENGTH", "FOLLOWS", "USB LEVEL"};
+                                           "NOTE", "HOW HARD", "LENGTH", "FOLLOWS", "USB LEVEL", "STEP", "DOUM", "TEK"};
 
 /* the 12 numbers a chord may have, as the scale spells them: its own degrees plain, the others flat in a major scale and
  * sharp in a minor one */
 static int deg_of_semi(int semi, int mode)
 {
-    static const uint8_t SC[JM_N][7] = {{0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 3, 5, 7, 9, 10},
-                                        {0, 2, 4, 5, 7, 9, 10}, {0, 2, 4, 6, 7, 9, 11}, {0, 1, 3, 5, 7, 8, 10},
-                                        {0, 2, 3, 5, 7, 8, 11}};
-    const uint8_t *s = SC[mode % JM_N];
+    const uint8_t *s = jt_scale_intervals(mode);
     int i, minor = s[2] == 3;
     semi = ((semi % 12) + 12) % 12;
     for (i = 0; i < 7; i++)
@@ -627,11 +632,8 @@ static int deg_of_semi(int semi, int mode)
 }
 static int semi_of_deg(int deg, int mode)
 {
-    static const uint8_t SC[JM_N][7] = {{0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 3, 5, 7, 9, 10},
-                                        {0, 2, 4, 5, 7, 9, 10}, {0, 2, 4, 6, 7, 9, 11}, {0, 1, 3, 5, 7, 8, 10},
-                                        {0, 2, 3, 5, 7, 8, 11}};
     int a = (deg >> 4) & 3;
-    return (SC[mode % JM_N][(deg & 7) > 6 ? 6 : (deg & 7)] + (a == 1 ? -1 : a == 2 ? 1 : 0) + 12) % 12;
+    return (jt_scale_intervals(mode)[(deg & 7) > 6 ? 6 : (deg & 7)] + (a == 1 ? -1 : a == 2 ? 1 : 0) + 12) % 12;
 }
 
 static int32_t accel(int e, uint32_t k)  /* faster turns go further */
@@ -826,6 +828,8 @@ static float param_norm(int id)          /* 0..1, for the dial */
     case PR_CBEATS: return (float)(c->beats - 1) / 15.0f;
     case PR_CBASS: return (float)c->bass / (float)(JB_N - 1);
     case PR_GENRE: return (float)set.genre / (float)jt_count(JT_T_GENRE);
+    case PR_STEP: return (float)ui.drum_step / (JT_PALIO_STEPS - 1);
+    case PR_DOUM: case PR_TEK: return !!jt_palio_stroke(j, id == PR_TEK, ui.drum_step);
     case PR_LNOTE: return (float)line_idx(j->line[ui.line_cur & 15]) / (float)(JT_LN_TOP + 1u);
     case PR_LVEL: return (float)(j->line[ui.line_cur & 15] >> 6) / 3.0f;
     case PR_LLEN: return (float)(jt_line_len(j) - 1) / 15.0f;
@@ -903,6 +907,8 @@ static void param_text(int id, char *t)
     case PR_CBEATS: int_text(c->beats, t); break;
     case PR_CBASS: text_cpy(t, BASS_NAME[c->bass % JB_N], 8); break;
     case PR_GENRE: text_cpy(t, genre_name(set.genre), 14); break;
+    case PR_STEP: int_text(1 + ui.drum_step, t); break;
+    case PR_DOUM: case PR_TEK: text_cpy(t, ONOFF[!!jt_palio_stroke(j, id == PR_TEK, ui.drum_step)], 4); break;
     case PR_LNOTE: line_note_text(j, j->line[ui.line_cur & 15], t); break;
     case PR_LVEL: text_cpy(t, (j->line[ui.line_cur & 15] & 0x1Fu) ? LVEL_NAME[j->line[ui.line_cur & 15] >> 6] : "-", 8); break;
     case PR_LLEN: int_text(jt_line_len(j), t); text_cat(t, " STEPS"); break;
@@ -925,6 +931,11 @@ static void param_turn(int id, int e, uint32_t knob)
     jt_chord_t *c = &p->c[ui.cursor < p->n ? ui.cursor : 0];
     int d = (int)accel(e, knob), settings = 0;
     uint32_t what = JX_SOUND;
+    if (id == PR_STEP) {
+        ui.drum_step = clampi(ui.drum_step + e, 0, JT_PALIO_STEPS - 1);
+        ui.d_knobs = ui.d_field = 1;
+        return;
+    }
     if (pp) {
         *pp = (uint8_t)clampi(*pp + d, 0, 100);
     } else
@@ -983,6 +994,10 @@ static void param_turn(int id, int e, uint32_t knob)
         case PR_CQUAL: c->qual = (uint8_t)wrapi(c->qual + e, JQ_N); what = JX_PROG; audition_cursor(); break;
         case PR_CBEATS: c->beats = (uint8_t)clampi(c->beats + e, 1, 16); what = JX_PROG; break;
         case PR_CBASS: c->bass = (uint8_t)wrapi(c->bass + e, JB_N); what = JX_PROG; audition_cursor(); break;
+        case PR_DOUM: case PR_TEK:
+            jt_palio_set(j, id == PR_TEK, ui.drum_step, e > 0);
+            what = JX_STYLE;
+            break;
         case PR_LNOTE: case PR_LVEL: case PR_LLEN: case PR_LMODE: {
             uint8_t *v = &j->line[ui.line_cur & 15];
             if (id == PR_LNOTE) {
@@ -1019,6 +1034,8 @@ static void param_turn(int id, int e, uint32_t knob)
 /* ================================================================ actions */
 static void page_go(int page)
 {
+    if (page == PG_PALIO && (jt_jam()->meter != JT_METER_98 || jt_jam()->groove != G_PALIO))
+        page = PG_STYLES;
     ui.page = page;
     ui.last_page[PAGES[page].group] = page;
     ui.save_mode = 0;
@@ -1043,6 +1060,14 @@ static void group_button(int g)
                                        {PG_STYLES, PG_LINE, PG_FEEL, PG_PART, PG_FLOW}, {PG_FX}, {PG_SONG, PG_MIDI, PG_SYSTEM, PG_KEYS, PG_KIT}};
     static const uint8_t NPG[6] = {1, 1, 5, 5, 1, 5};
     int i;
+    if (g == GR_GROOVE && ui.page == PG_STYLES && jt_jam()->meter == JT_METER_98 && jt_jam()->groove == G_PALIO) {
+        page_go(PG_PALIO);
+        return;
+    }
+    if (g == GR_GROOVE && ui.page == PG_PALIO) {
+        page_go(PG_LINE);
+        return;
+    }
     if (PAGES[ui.page].group != g) {     /* a new group: the page last seen in it */
         int p = ui.last_page[g];
         page_go(PAGES[p].group == g ? p : ORDER[g][0]);
@@ -1155,7 +1180,8 @@ static int code_genre(int code)
         return (code & 0xFF) % NGEN;
     return -1;
 }
-static int browse_codes[NUSER + 64 + 2 * 32], browse_n;
+static int16_t browse_codes[NUSER + NFACTORY + 2 * GN_COUNT];
+static int browse_n;
 static void browse_build(void)
 {
     int g, i, n = 0;
@@ -1452,6 +1478,8 @@ static void input(void)
 {
     uint32_t btn = plat_buttons(), keys, k, press, now = plat_ms();
     int32_t e;
+    if (ui.page == PG_PALIO && (jt_jam()->meter != JT_METER_98 || jt_jam()->groove != G_PALIO))
+        page_go(PG_STYLES);
     touch_poll();
     keys = touch_keys();
     press = btn & ~ui.btn;
@@ -2433,6 +2461,10 @@ void app_frame(void)
 /* ================================================================ boot */
 void app_init(void)
 {
+#ifdef PLAT_HOST
+    /* A simulated reboot reuses this process. Panel navigation starts fresh at power-on. */
+    memset(&ui, 0, sizeof ui);
+#endif
     jt_init();
     settings_load();
     banks_load();
@@ -2561,6 +2593,11 @@ int app_expect(const char *what, int *got)
     if (!strcmp(what, "playing")) *got = st->playing;
     else if (!strcmp(what, "part")) *got = st->part;
     else if (!strcmp(what, "queued")) *got = st->queued;
+    else if (!strcmp(what, "drum_step")) *got = 1 + ui.drum_step;
+    else if (!strcmp(what, "doum")) *got = !!jt_palio_stroke(j, 0, ui.drum_step);
+    else if (!strcmp(what, "tek")) *got = !!jt_palio_stroke(j, 1, ui.drum_step);
+    else if (!strcmp(what, "counting")) *got = st->counting;
+    else if (!strcmp(what, "meter")) *got = j->meter;
     else if (!strcmp(what, "bar")) *got = st->bar;
     else if (!strcmp(what, "chord")) *got = st->chord;
     else if (!strcmp(what, "ext")) *got = st->ext;

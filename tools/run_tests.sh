@@ -1,9 +1,9 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Every check that runs without an FM-1: the engine (with ASan and UBSan: an out-of-bounds read in a delay line is
 # exactly what they catch), the engine at -O2 (timing), the app in fm1-base's host simulator (panel, saving, the user
 # kit, MIDI clock). Needs cc and python3 (the venv for the simulator's fonts).
-set -e
+set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -x .venv/bin/python ] && PATH=$PWD/.venv/bin:$PATH
 mkdir -p build/test
@@ -23,9 +23,8 @@ node app/tests/theory_test.mjs
 for f in companion/*.js companion/lib/*.js companion/flasher/*.js; do node --check "$f"; done
 echo "== the app in the host simulator"
 python3 base/tools/build.py app --host | tail -1
-for t in basic clock; do
-  app/build/host/jamtrack_host app/tests/$t.txt build/test > build/test/$t.log 2>&1 || true
-  if grep -q FAIL build/test/$t.log; then grep FAIL build/test/$t.log; exit 1; fi
-  echo "  $t: ok"
-done
+python3 tools/check_host.py
+echo "== Palio rendered timing, accents and harmony"
+cc -O2 $W -DPLAT_HOST -Iapp/dsp -Ibase/include app/tests/palio_test.c -lm -o build/palio_test
+build/palio_test
 echo "all tests passed"

@@ -67,7 +67,8 @@ typedef struct {
     uint8_t switch_at;                   /* JS_*: a part change at the next bar or at the end of the round */
     uint8_t line[JT_LINE];               /* MY LINE (sstyle SY_USER): the synth's own steps, JT_LN_* */
     uint8_t line_set;                    /* bits 0-3: its length in sixteenths (0: 16); JT_LS_* */
-    uint8_t rsv[6];                      /* room for what comes (zero) */
+    /* Two 18-step masks toggle the factory doum and tek. Earlier saves have zeros here. */
+    uint8_t palio_toggle[2][3];
     jt_part_t part[2];
 } jt_jam_t;
 
@@ -89,7 +90,7 @@ void jt_line_seed(jt_jam_t *j);          /* MY LINE from the jam's hook (a start
 int jt_line_empty(const jt_jam_t *j);
 
 /* scales */
-enum { JM_MAJOR, JM_MINOR, JM_DORIAN, JM_MIXO, JM_LYDIAN, JM_PHRYG, JM_HARM, JM_N };
+enum { JM_MAJOR, JM_MINOR, JM_DORIAN, JM_MIXO, JM_LYDIAN, JM_PHRYG, JM_HARM, JM_HIJAZ, JM_N };
 /* qualities */
 enum { JQ_AUTO, JQ_MAJ, JQ_MIN, JQ_DIM, JQ_AUG, JQ_SUS2, JQ_SUS4, JQ_MAJ7, JQ_MIN7, JQ_DOM7, JQ_M7B5, JQ_ADD9, JQ_MAJ9,
        JQ_MIN9, JQ_DOM9, JQ_SIX, JQ_MIN6, JQ_7SUS4, JQ_MIN11, JQ_DIM7, JQ_MMAJ7, JQ_MADD9, JQ_DOM13, JQ_69, JQ_POW,
@@ -97,7 +98,7 @@ enum { JQ_AUTO, JQ_MAJ, JQ_MIN, JQ_DIM, JQ_AUG, JQ_SUS2, JQ_SUS4, JQ_MAJ7, JQ_MI
 /* bass under the chord */
 enum { JB_ROOT, JB_THIRD, JB_FIFTH, JB_SEVENTH, JB_TONIC, JB_N };
 /* time signatures */
-enum { JT_METER_44, JT_METER_34, JT_METER_68, JT_METER_128, JT_METER_24, JT_METER_54, JT_METER_78, JT_METER_N };
+enum { JT_METER_44, JT_METER_34, JT_METER_68, JT_METER_128, JT_METER_24, JT_METER_54, JT_METER_78, JT_METER_98, JT_METER_N };
 /* fills */
 enum { JF_4, JF_8, JF_16, JF_ROUND, JF_OFF, JF_N };
 /* chains */
@@ -120,7 +121,11 @@ void jt_key_text(const jt_jam_t *j, char *t);                                   
 const char *jt_note_name(int pc, int flats);
 int jt_key_flats(const jt_jam_t *j);
 int jt_chord_pcs(const jt_jam_t *j, const jt_chord_t *c, int *pcs);   /* its notes' pitch classes, the root first -> count */
+const uint8_t *jt_scale_intervals(int mode);
 int jt_scale_pc(const jt_jam_t *j, int i);   /* the key's scale degree i (0..6) as a pitch class */
+#define JT_PALIO_STEPS 18
+int jt_palio_stroke(const jt_jam_t *j, int lane, int step);
+void jt_palio_set(jt_jam_t *j, int lane, int step, int on);
 int jt_bar_beats(int meter);
 int jt_beat_steps(int meter, int beat);  /* steps in a beat (4, or 6 in 6/8, 12/8, the 7/8's last) */
 int jt_part_beats(const jt_part_t *p);

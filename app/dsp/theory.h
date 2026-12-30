@@ -11,8 +11,10 @@ static const uint8_t SCALE[JM_N][7] = {
     {0, 2, 4, 6, 7, 9, 11},              /* lydian */
     {0, 1, 3, 5, 7, 8, 10},              /* phrygian */
     {0, 2, 3, 5, 7, 8, 11},              /* harmonic minor */
+    {0, 1, 4, 5, 7, 8, 10},
 };
-static const char *const MODE_NAME[JM_N] = {"MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "LYDIAN", "PHRYGIAN", "HARM MINOR"};
+const uint8_t *jt_scale_intervals(int mode) { return SCALE[mode % JM_N]; }
+static const char *const MODE_NAME[JM_N] = {"MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "LYDIAN", "PHRYGIAN", "HARM MINOR", "HIJAZ"};
 
 typedef struct {
     const char *lab;                     /* as written after the number: "m7" */
@@ -58,7 +60,7 @@ const char *jt_note_name(int pc, int flats) { return (flats ? NOTE_FLAT : NOTE_S
 /* a key spelled with flats: F, Bb, Eb, Ab, Db, Gb majors and their relatives (by the major key with the same notes) */
 int jt_key_flats(const jt_jam_t *j)
 {
-    static const int8_t REL[JM_N] = {0, 3, 10, 5, 7, 8, 3};   /* semitones up to the major with the same notes */
+    static const int8_t REL[JM_N] = {0, 3, 10, 5, 7, 8, 3, 8};   /* semitones up to the major with the same notes */
     int maj = (j->key + REL[j->mode < JM_N ? j->mode : 0]) % 12;
     return maj == 5 || maj == 10 || maj == 3 || maj == 8 || maj == 1 || maj == 6;
 }

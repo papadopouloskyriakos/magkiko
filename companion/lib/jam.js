@@ -14,8 +14,8 @@ export const BASSES = ["ROOT", "/3RD", "/5TH", "/7TH", "/KEY 1"];
 export const COLORS = ["TRIADS", "SOFT 7THS", "7THS", "9THS"];
 
 const SCALE = [[0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10], [0, 2, 4, 5, 7, 9, 10],
-               [0, 2, 4, 6, 7, 9, 11], [0, 1, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11]];
-export const MODES = ["MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "LYDIAN", "PHRYGIAN", "HARM MINOR"];
+               [0, 2, 4, 6, 7, 9, 11], [0, 1, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11], [0, 1, 4, 5, 7, 8, 10]];
+export const MODES = ["MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "LYDIAN", "PHRYGIAN", "HARM MINOR", "HIJAZ"];
 // qualities: [label after the number, intervals]
 export const QUAL = [["", [0, 4, 7]], ["", [0, 4, 7]], ["m", [0, 3, 7]], ["dim", [0, 3, 6]], ["+", [0, 4, 8]],
   ["sus2", [0, 2, 7]], ["sus4", [0, 5, 7]], ["maj7", [0, 4, 7, 11]], ["m7", [0, 3, 7, 10]], ["7", [0, 4, 7, 10]],
@@ -32,7 +32,7 @@ const mod12 = (v) => ((v % 12) + 12) % 12;
 
 export const noteName = (pc, flats) => (flats ? FLAT : SHARP)[mod12(pc)];
 export function keyFlats(j) {
-  const REL = [0, 3, 10, 5, 7, 8, 3], maj = (j.key + REL[j.mode < 7 ? j.mode : 0]) % 12;
+  const REL = [0, 3, 10, 5, 7, 8, 3, 8], maj = (j.key + REL[j.mode < SCALE.length ? j.mode : 0]) % 12;
   return [5, 10, 3, 8, 1, 6].includes(maj);
 }
 export const keyText = (j) => `${noteName(j.key, keyFlats(j))} ${MODES[j.mode] || "MAJOR"}`;
@@ -41,7 +41,7 @@ const degIndex = (d) => Math.min(d & 7, 6);
 const degAcc = (d) => { const a = (d >> 4) & 3; return a === 1 ? -1 : a === 2 ? 1 : 0; };
 
 function autoQuality(mode, i, acc, color) {
-  const s = SCALE[mode < 7 ? mode : 0];
+  const s = SCALE[mode < SCALE.length ? mode : 0];
   if (acc < 0) return color >= 2 ? 7 : color === 1 && i !== 4 ? 7 : 1;
   if (acc > 0) return color >= 2 ? 10 : 3;
   const third = mod12(s[(i + 2) % 7] - s[i]), fifth = mod12(s[(i + 4) % 7] - s[i]), sev = mod12(s[(i + 6) % 7] - s[i]);
@@ -60,7 +60,7 @@ function autoQuality(mode, i, acc, color) {
 
 // a chord resolved: {root, bass, q, iv}
 export function resolve(j, c) {
-  const mode = j.mode < 7 ? j.mode : 0, i = degIndex(c.deg), acc = degAcc(c.deg);
+  const mode = j.mode < SCALE.length ? j.mode : 0, i = degIndex(c.deg), acc = degAcc(c.deg);
   let q = c.qual < 25 ? c.qual : 0;
   if (q === 0) q = autoQuality(mode, i, acc, j.color);
   const iv = QUAL[q][1], root = mod12(j.key + SCALE[mode][i] + acc);
@@ -85,7 +85,7 @@ export function chordText(j, c) {
 
 // the 12 numbers a chord can have, spelled for the scale: its degrees plain, the rest flat (major) or sharp (minor)
 export function degOfSemi(semi, mode) {
-  const s = SCALE[mode % 7], minor = s[2] === 3;
+  const s = SCALE[mode % SCALE.length], minor = s[2] === 3;
   semi = mod12(semi);
   for (let i = 0; i < 7; i++) if (s[i] === semi) return i;
   if (minor) for (let i = 0; i < 7; i++) if ((s[i] + 1) % 12 === semi) return i | 2 << 4;
@@ -93,7 +93,7 @@ export function degOfSemi(semi, mode) {
   for (let i = 0; i < 7; i++) if ((s[i] + 1) % 12 === semi) return i | 2 << 4;
   return 0;
 }
-export const semiOfDeg = (deg, mode) => mod12(SCALE[mode % 7][degIndex(deg)] + degAcc(deg));
+export const semiOfDeg = (deg, mode) => mod12(SCALE[mode % SCALE.length][degIndex(deg)] + degAcc(deg));
 export const degLabel = (deg) => (degAcc(deg) ? (degAcc(deg) < 0 ? "b" : "#") : "") + String(1 + degIndex(deg));
 
 // ---------------------------------------------------------------- progressions in text (jt_parse_prog's)
@@ -143,7 +143,7 @@ export const lineVel = (v) => v >> 6;              // 0 normal, 1 soft, 2 loud, 
 export const isHold = (v) => v === LN_HOLD;
 export function lineRowName(j, row) {          // "5 G", "3+ E": the number in the key, its note (as the FM-1 shows it)
   const d = row - LN_ROOT, o = Math.floor(d / 7), m = d - 7 * o;
-  return `${m + 1}${o > 1 ? "++" : o > 0 ? "+" : o < 0 ? "-" : ""} ${noteName(j.key + SCALE[j.mode % 7][m], keyFlats(j))}`;
+  return `${m + 1}${o > 1 ? "++" : o > 0 ? "+" : o < 0 ? "-" : ""} ${noteName(j.key + SCALE[j.mode % SCALE.length][m], keyFlats(j))}`;
 }
 
 // ---------------------------------------------------------------- the 192 bytes
@@ -163,7 +163,7 @@ export function decode(b) {
     sstyle: b[36], count: b[37], patch: [b[38], b[39], b[40]], mute: b[41], level: [...b.slice(42, 46)],
     tone: [...b.slice(46, 50)], verb: [...b.slice(50, 54)], oct: [...b.slice(54, 58)].map(s8), rev: b[58], space: b[59],
     tape: b[60], glue: b[61], width: b[62], seed: b[63], switchAt: b[64], line: [...b.slice(65, 81)], lineSet: b[81],
-    part: [part(88), part(140)],
+    palioToggle: [...b.slice(82, 88)], part: [part(88), part(140)],
   };
 }
 export function encode(j) {
@@ -183,6 +183,7 @@ export function encode(j) {
   u8(58, j.rev); u8(59, j.space); u8(60, j.tape); u8(61, j.glue); u8(62, j.width); u8(63, j.seed); u8(64, j.switchAt);
   for (let i = 0; i < LINE; i++) u8(65 + i, (j.line || [])[i]);
   u8(81, (j.lineSet || 0) & 0x3F);
+  for (let i = 0; i < 6; i++) u8(82 + i, j.palioToggle?.[i]);
   j.part.forEach((p, k) => {
     const o = 88 + 52 * k;
     u8(o, p.n); u8(o + 1, p.energy); u8(o + 2, p.reps); u8(o + 3, p.var);
@@ -198,7 +199,7 @@ export const clone = (j) => JSON.parse(JSON.stringify(j));
 
 // a jam as a file people can keep and share (JSON, readable: the progressions as text)
 export function toFile(j) {
-  const bb = [4, 3, 2, 4, 2, 5, 3][j.meter] || 4;
+  const bb = [4, 3, 2, 4, 2, 5, 3, 4][j.meter] || 4;
   return JSON.stringify({ jamtrack: 1, ...clone(j), progA: progText(j.part[0].c.slice(0, j.part[0].n), bb),
                           progB: progText(j.part[1].c.slice(0, j.part[1].n), bb) }, null, 1);
 }
@@ -217,11 +218,11 @@ export function modeSet(j, mode) {
   const TO = [[1, 7, 12, 15, 11, 12, 12, 23], [1, 9, 14, 15, 11, 14, 22, 23], [2, 8, 13, 16, 21, 18, 13, 16],
               [2, 20, 13, 16, 21, 18, 13, 16], [3, 10, 10, 10, 3, 10, 10, 10], [3, 19, 19, 19, 3, 19, 19, 19]];
   const diat = (m, i) => {
-    const s = SCALE[m % 7], t = mod12(s[(i + 2) % 7] - s[i]), f = mod12(s[(i + 4) % 7] - s[i]);
+    const s = SCALE[m % SCALE.length], t = mod12(s[(i + 2) % 7] - s[i]), f = mod12(s[(i + 4) % 7] - s[i]);
     return { fam: t === 4 ? (f === 8 ? 4 : 1) : f === 6 ? 3 : 2, sev: mod12(s[(i + 6) % 7] - s[i]) };
   };
-  const from = j.mode % 7;
-  mode = ((mode % 7) + 7) % 7;
+  const from = j.mode % SCALE.length;
+  mode = ((mode % SCALE.length) + SCALE.length) % SCALE.length;
   if (from !== mode)
     for (const p of j.part)
       for (const c of p.c) {

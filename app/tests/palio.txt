@@ -1,0 +1,96 @@
+# Start on the previous Folk entry, then select Palio on the real preset panel.
+wait 1200
+factory 75
+expect slot 203
+turn PRESET 1
+expect browsing 1
+turn PRESET 1
+tap OCT+
+wait 100
+expect slot 288
+expect browsing 0
+expect bpm10 720
+expect meter 7
+expect mode 7
+expect key 2
+expect nchords 8
+expect sstyle 0
+tap PLAY
+expect playing 1
+expect counting 1
+wait 3900
+expect counting 0
+expect chord 0
+peakreset
+wait 3800
+expect peak_db_min -32
+expect peak_db_max 0
+expect chord 1
+press SEQ
+wait 660
+release SEQ
+wait 50
+expect queued 0
+tap SEQ
+expect queued 1
+wait 22600
+expect chord 7
+expect part 0
+wait 3100
+expect chord 0
+expect part 1
+expect queued 0
+tap PLAY
+wait 300
+expect playing 0
+# Edit the last sixteenth. A new soft tek on step 18 is saved with the arrangement.
+tap LFO
+tap LFO
+expect page 18
+expect drum_step 1
+expect doum 1
+expect tek 0
+turn K1 17
+expect drum_step 18
+expect tek 0
+turn K3 1
+expect tek 1
+tap HOME
+# Raise the tonic from D to E on the panel. Save the variant in the simulated user bank.
+press SEL
+wait 30
+key 11 down
+wait 30
+key 11 up
+wait 30
+release SEL
+expect key 4
+tap SAVE
+expect save_mode 1
+tap SAVE
+wait 6200
+expect slot 0
+expect users 1
+expect sesdirty 0
+# Leave a different jam in RAM immediately before reboot to exercise the saved session.
+factory 0
+expect slot 128
+reboot
+wait 1200
+expect playing 0
+expect slot 0
+expect key 4
+expect mode 7
+expect meter 7
+expect nchords 8
+expect bpm10 720
+expect sstyle 0
+tap LFO
+tap LFO
+expect page 18
+expect drum_step 1
+turn K1 17
+expect drum_step 18
+expect tek 1
+turn K3 -1
+expect tek 0

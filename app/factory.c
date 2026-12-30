@@ -16,9 +16,7 @@ typedef struct {
                                           * 8 9 an octave up, a-g an octave down, - hold, . rest; the beats loud */
 } factory_t;
 
-/* genres (gen.h's order) */
-enum { GN_INDIE, GN_DREAM, GN_BEDROOM, GN_FUNK, GN_IROCK, GN_FOLK, GN_SOUL, GN_CITY, GN_ROCK, GN_BLUES, GN_HIPHOP,
-       GN_REGGAE, GN_JAZZ, GN_COUNTRY, GN_SYNTH, GN_BALLAD };
+enum { FACTORY_PALIO = 160 };
 enum { kC, kDb, kD, kEb, kE, kF, kGb, kG, kAb, kA, kBb, kB };
 
 static const factory_t FACTORY[] = {
@@ -505,6 +503,10 @@ static const factory_t FACTORY[] = {
     {"LULLABY", GN_BALLAD, kEb, JM_MAJOR, JT_METER_34, 600, G_WALTZ, B_WHOLE, C_ARPDOWN, SY_BELLS, K_BRUSH,
      P_FINGER, P_HARP, P_BELLS, 50, 20, 1, 0, 50, 65, 44, 2, 3,
      "1 4 1 5", "6m 4 1 5", 0},
+    [FACTORY_PALIO] = {"PALIO ZEIBEKIKO", GN_FOLK, kD, JM_HIJAZ, JT_METER_98, 720,
+     G_PALIO, B_PALIO, C_BAGLAMAS, SY_OFF, K_CAJON, P_FINGER, P_JANGLE, P_SOLO,
+     50, 0, 0, 0, 14, 25, 0, 2, 3,
+     "1M 1M 4m 1M 7m 4m 2M 1M", "1M 1M 4m 1M 7m 4m 2M 1M", 0},
 };
 #define NFACTORY ((int)(sizeof(FACTORY) / sizeof(FACTORY[0])))
 
@@ -539,6 +541,11 @@ static void factory_jam(int i, jt_jam_t *j)
     j->part[0].energy = f->ea;
     j->part[1].energy = f->eb;
     j->part[1].var = f->eb > f->ea;
+    if (i == FACTORY_PALIO) {
+        j->count = 1;
+        j->human = 0;
+        j->fills = JF_OFF;
+    }
     j->seed = (uint8_t)(i * 37 + 11);
     jt_line_seed(j);
     if (f->line) {

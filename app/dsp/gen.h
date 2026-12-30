@@ -271,8 +271,8 @@ void jt_jam_sanitize(jt_jam_t *j)
     if (j->glue > 100) j->glue = 100;
     if (j->width > 100) j->width = 100;
     j->switch_at %= JS_N;
-    for (i = 0; i < sizeof j->rsv; i++)
-        j->rsv[i] = 0;
+    for (i = 0; i < 2; i++)
+        j->palio_toggle[i][2] &= 3;
     for (i = 0; i < JT_LINE; i++) {
         uint8_t v = j->line[i], n = v & 0x1Fu;
         if (!n)
