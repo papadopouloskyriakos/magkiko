@@ -6,6 +6,8 @@ Magkiko gives a solo bouzouki player a drummer, a bassist and a plucked chord pa
 
 This public edition adds one original Greek accompaniment to the 160 factory jams in Philip Bos’s JAMTRACK v0.2.3. The controls retain their JAMTRACK labels.
 
+**[Magkiko quick guide (PDF)](docs/magkiko-quick-guide.pdf)** · Two printable A4 pages cover the 9/8 count, instrument mutes, tempo and save slots. Download a copy to fill in the practice log.
+
 ## Play in your browser
 
 You need Git, Python 3 and a browser with Web Audio. These commands serve the included browser build on your own machine.
