@@ -1,180 +1,73 @@
-<p align="center"><img src="docs/card.png" width="240" alt="JAMTRACK on the FM-1: the chord playing, the progression, the band"></p>
+# μάγκικο · Magkiko
 
-<p align="center">
-  <b>A free, open-source backing band for the M-VAVE FM-1</b><br>
-  Drums, bass, chords and a synth line that follow a chord progression in any key and time signature, in time with
-  your loop pedal. Play over it: solos, vocals, a one-person band.
-</p>
+![Magkiko record sleeve featuring the Piraeus Quartet and a pulse diagram for 9/8 grouped 2+2+2+3](docs/img/magkiko-cover.jpg)
 
-<p align="center">
-  <a href="https://philip-bos.github.io/jamtrack-fm1/emulator/"><b>Try it in your browser</b></a> ·
-  <a href="https://philip-bos.github.io/jamtrack-fm1/flasher/"><b>Install it</b></a> ·
-  <a href="https://philip-bos.github.io/jamtrack-fm1/"><b>Companion app</b></a> ·
-  <a href="https://philip-bos.github.io/jamtrack-fm1/#guide">Guide</a> ·
-  <a href="https://github.com/Philip-Bos/jamtrack-fm1/releases">Releases</a>
-</p>
+Magkiko gives a solo bouzouki player a drummer, a bassist and a plucked chord part. Pick **F161 PALIO ZEIBEKIKO**, start the band and take the lead with both hands. The FM-1 application supplies the sounds, arrangement and clock. You can rehearse with the same arrangement in a browser.
 
-<p align="center">
-  <img src="docs/img/02-home-playing.png" width="200" alt="PLAY: the chord playing in its ring, the key, what comes next">
-  <img src="docs/img/03-edit.png" width="200" alt="EDIT: the progression, by name">
-  <img src="docs/img/11-browse.png" width="200" alt="PRESETS: the genre's jams">
-</p>
+This public edition adds one original Greek accompaniment to the 160 factory jams in Philip Bos’s JAMTRACK v0.2.3. The controls retain their JAMTRACK labels.
 
----
+## Play in your browser
 
-## What it is
+You need Git, Python 3 and a browser with Web Audio. These commands serve the included browser build on your own machine.
 
-JAMTRACK turns the FM-1 into a band you can jam with. Write a progression as numbers (`1maj7 6m7 4maj7 5sus4`), pick
-a key and a groove, press PLAY. Change the key and the song moves with it; change the scale (major to minor) and the chords move with it too. Switch between a verse (part A) and a
-chorus (part B) with a fill, end on a last hit, start and stop from a loop pedal.
-
-- **Indie first.** Dreamy half-time, disco four-on-the-floor, bossa bedroom pop, motorik, jangly strums, octave bass,
-  Rhodes and Wurli, clean chorused guitars, Juno-style pads. Then rock, folk, soul, city pop, blues, hip hop, reggae,
-  jazz, country, synth pop and ballads.
-- **Four players.** 28 grooves, 24 bass lines (with approach notes into the next chord), 24 comping styles (strums,
-  fingerpicking, Travis picking, skanks, stabs, arpeggios) and 15 synth lines (hooks, counter-melodies, arps, sequences,
-  gated chords, bells), each its own choice.
-- **MY LINE: write your own synth line** on a 16-step piano roll, on the FM-1 (the keys write notes) or in the companion.
-  It moves with every chord through the key's scale, so one line plays over the whole progression.
-- **37 sounds and 10 kits**, all made from scratch: acoustic kits (VINTAGE, STUDIO, ROOM, BRUSHES, LO-FI, ROCK,
-  CAJON), drum machines (LM-80, RHYTHM BOX, 808), and a **USER kit** from your own samples.
-- **Every time signature it needs:** 4/4, 3/4, 6/8, 12/8, 2/4, 5/4, 7/8. Every groove plays in all of them.
-- **160 factory jams**, ten in each of the 16 genres, in one list filed by genre, and **GENERATE**: a new jam at a press, or only new chords,
-  grooves or sounds.
-- **A ring around the chord playing** fills as it plays, so you always know when the change comes; the keys light
-  up the chord's notes and the scale, a map to solo over.
-- **Solo on the FM-1's keys** with three leads made for it (or any other sound), mono with glide, on their own level.
-- **Loop pedals:** MIDI clock in (START begins on the clock's first tick), STOP, CONTINUE, tap tempo, footswitch CCs.
-- **32 places** on the FM-1 for your jams, and as many as you like in the companion (and as files).
-- **The emulator:** the whole firmware in your browser, on a drawn FM-1: no FM-1 needed.
-- **The companion app** (Chrome or Edge): the jam editor, the library, the user kit, the FM-1's screen, the guide,
-  and the installer.
-
-<p align="center">
-  <img src="docs/img/06-styles.png" width="200" alt="STYLES: the players">
-  <img src="docs/img/14-keys.png" width="200" alt="KEYS: the sound to solo with">
-  <img src="docs/img/12-perform.png" width="200" alt="FX held: the performance keys">
-</p>
-
-## Playing it
-
-| | |
-| --- | --- |
-| **PLAY** | start / stop (STOP MODE: at once, or at the bar's end with a last hit) |
-| **SEQ** | part A / B, at the end of the round with a fill (held: a fill now) |
-| **REC** | tap tempo (held: from the top of the part) |
-| **PRESETS** | every jam, filed by genre: keep turning to reach the next genre. Nothing changes while you turn; 2.5 s after you stop, the jam under the cursor starts at the next bar (OCT+: now, OCT-: never mind). Each genre ends with **+ NEW JAM** |
-| **ALGORITHM** | the instrument the keys play (the leads first), chosen the same way: it changes 2.5 s after you stop turning |
-| **ARP** | GENERATE in the jam's genre; on EDIT the chords, on LFO the grooves, on ENV the sounds (held: a whole new jam). **OCT- + OCT+**: undo |
-| **SEL** | which part EDIT works on; **held + a key**: the jam's key |
-| **SAVE** | SAVE again to keep the jam (SELECT picks the place) |
-| **HOME · EDIT · ENV · LFO · FX · GLO** | pages; again for the group's next page; hold HOME: what the page does |
-| **K1–K4** | the page's four settings. SELECT: the tempo (on EDIT: the chord; on MY LINE: the step) |
-| **MY LINE** (LFO, LFO) | the synth's own 16 steps: the keys write a note at the step, OCT- a rest, OCT+ holds the note before; K1 the note, K2 how hard, K3 the length, K4 follows the chords or the key; ARP a new line to start from |
-| **keys** | play along on their own sound (SOLO LEAD by default; ALGORITHM changes it); their lights show the chord and the scale |
-| **FX held + keys** | white 1–4 mute drums / bass / chords / synth; black: fill, part, from the top, break, drums out |
-
-The companion's **[Guide](https://philip-bos.github.io/jamtrack-fm1/#guide)** walks through every page with the FM-1's
-own screens: the panel, writing chords, MY LINE, performing, saving (and how much fits), the loop pedal and the MIDI map.
-
-## The companion app
-
-Open **[the companion](https://philip-bos.github.io/jamtrack-fm1/)** in Chrome, Edge or Opera on a computer and press
-**Connect the FM-1** (it talks to it over USB-MIDI; nothing to install).
-
-<p align="center"><img src="docs/img/companion/jam.png" width="720" alt="the jam editor: the progressions as chords, the band, the mix"></p>
-
-| | |
-| --- | --- |
-| **Jam** | everything about the jam, live on the FM-1 as you change it: the progressions as chords of the key (or typed as numbers: `1maj7 6m7 4maj7 5sus4:2 5:2`), the band, the feel, the mix, the effects, the keys' sound, GENERATE by genre, the transport, the chord playing lit as it plays |
-| **Library** | the FM-1's 32 places (load, save, rename, delete), as many jams as you like in the browser and as files to share, a backup of them all, the factory's |
-| **User kit** | a sample for each drum: drop in any audio file, hear it as the FM-1 will play it, send it |
-| **Screen** | the FM-1's screen live, its panel playable from the computer, PNG screenshots |
-| **Guide** | the whole manual, with the FM-1's screens: every page and knob, saving and how much fits, loop pedal, MIDI |
-
-<p align="center">
-  <img src="docs/img/companion/library.png" width="360" alt="the library">
-  <img src="docs/img/companion/kit.png" width="360" alt="the user kit">
-</p>
-
-## Install
-
-Open **[the flasher](https://philip-bos.github.io/jamtrack-fm1/flasher/)** on a computer (Chrome, Edge or Opera), plug
-the FM-1 in with a USB data cable, press **Find the FM-1**, tick the boxes and press **Install**. It takes about a
-minute. Offline, the same pages run from the source: `python3 companion/serve.py` (http://localhost:8747).
-
-<p align="center"><img src="docs/img/companion/flasher.png" width="600" alt="the flasher"></p>
-
-It installs through fm1-base and felucca-bsp's update path, the same as ECHOFIELD:
-- **The boot area is never written**, so the FM-1's start-up and its built-in update mode always survive.
-- **The package is checked twice**, by the flasher (identity, every part's checksum, SHA-256) and by the FM-1 itself.
-- **An interrupted install resumes**, and failed starts open SAFE MODE with USB working.
-- **Going back is one page away:** the stock firmware installs from the same page, or with M-VAVE's M-UPGRADE.
-
-If anything goes wrong, see [docs/RECOVERY.md](docs/RECOVERY.md).
-
-## How it works
-
-The engine ([`app/dsp/`](app/dsp)) runs in the audio interrupt, in chunks of up to 32 samples cut wherever a clock
-tick or a note falls:
-- **The sequencer** counts MIDI clock ticks (24 a quarter note). On its own time it runs at the tempo. Following a
-  clock, it runs at the clock's measured pace but never past a tick that has not come in, so every step lands on its
-  tick and a clock that slows, speeds up or stops is followed at once.
-- **The players** read step patterns written for three bar shapes (4/4, 3/4 and 6/8) and stitched together for the
-  others. They take the chord under each step: Nashville numbers resolved in the key and scale, voiced to move as
-  little as possible from the last chord.
-- **The voices:** subtractive (two oscillators, a resonant filter), FM (electric pianos, bells), Karplus-Strong
-  strings (guitars, upright and muted basses) and a drawbar organ. Ten drum voices play samples: ADPCM for the drums,
-  8-bit mu-law for the bright ones.
-- **The effects:** chorus, tremolo, a four-line reverb, TAPE (wow, flutter, warmth on the lows), drum-bus glue, a
-  limiter, and ECHOFIELD's side limiter for the FM-1's headphone amplifier. The voices, drums and mix run from RAM.
-
-Measured on an FM-1: the render takes 40–60 % of its time on average and peaks near 70 %, with no dropouts.
-
-## Building from source
-
-What you need: the JieLi toolchain and AC79 SDK (`base/tools/get_toolchain.sh`, see
-[fm1-base](https://github.com/charlesvestal/fm1-base)), Docker on macOS, Python 3 and Node.js.
-
-```bash
-git clone --recursive https://github.com/Philip-Bos/jamtrack-fm1
-cd jamtrack-fm1
-python3 -m venv .venv && .venv/bin/pip install numpy Pillow fonttools mido python-rtmidi
-tools/run_tests.sh                          # every test; no FM-1 needed
-python3 base/tools/build.py app             # the firmware: app/build/jamtrack.fwsc
-tools/release.sh 0.1                        # tests, a release build, the companion's package, dist/
+```sh
+git clone https://github.com/papadopouloskyriakos/magkiko.git
+cd magkiko
+python3 -m http.server 8765 --bind 127.0.0.1 --directory companion/emulator
 ```
 
-The drum samples are made, not recorded: `tools/make_kits.py` synthesizes them and `tools/encode_kits.mjs` writes
-`app/dsp/kits_data.h`.
+1. Open <http://127.0.0.1:8765/> and choose **Switch on**. A fresh browser session opens **F161 PALIO ZEIBEKIKO**. To find it again, turn **PRESETS** once to open the list, turn to **FOLK → PALIO ZEIBEKIKO** just after **OLD MAPS**, then press **OCT+**.
+2. Press **PLAY**. Count one bar, then come in on D. The last Eb resolves to D and the eight bars loop until you press **PLAY** again.
+3. On **HOME**, turn **K1** for tempo or **K2** for key. In the browser, focus a knob and use its arrow keys for small changes. Press **Ctrl+C** in the terminal when you finish.
 
-The tests cover:
-- **The engine, under AddressSanitizer and UBSan:** every genre, groove, style and sound, every time signature,
-  extremes, MIDI clock in and out, A/B, count-in and the ending.
-- **The app in fm1-base's FM-1 simulator:** the panel, the editor, saving across reboots, the user kit, footswitch
-  MIDI and clock.
-- **The companion's theory against the firmware's:** 26,460 chords, every factory jam.
-- **With an FM-1 plugged in**, `node app/tests/device_test.mjs` drives the companion's protocol client against the real
-  thing.
+Keep the same browser, address and port for the emulator to recall your session. If the port is busy, choose another number in both the command and the address. On Windows the Python launcher can also be invoked as `py -3`.
 
-| | |
+## The first eight bars
+
+| Bar | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Chord | D | D | Gm | D | Cm | Gm | Eb | D |
+
+Count **ONE two · THREE four · FIVE six · SEVEN eight nine**. The last group takes three eighths. At **quarter note = 72 BPM**, each 9/8 bar takes **3.75 seconds**, giving **30 seconds** per round after the count-in. The D Hijaz pitch guide is **D Eb F♯ G A B♭ C D**. Doum and tek carry the group starts, the bass follows the harmony, and short baglamas-style strums leave room for your melody.
+
+| To change the backing | Panel control |
 | --- | --- |
-| [`app/dsp/`](app/dsp) | the engine: theory, styles, sounds, voices, drums, effects, sequencer, generator |
-| [`app/`](app) | the panel and screens, the jams, the user kit, the USB protocol, the factory jams |
-| [`companion/`](companion) | the web app and `flasher/` |
-| [`tools/`](tools) | tests, release, the drum sample generator, a command-line remote (`jtctl.py`) |
-| `base/` | [fm1-base](https://github.com/charlesvestal/fm1-base), pinned (with felucca-bsp in `base/bsp`) |
+| Move from part A to B | Tap **SEQ**. This preset queues the change for the end of the progression. |
+| Add a fill | Hold **SEQ** for over half a second. |
+| Edit the drum pattern | Press **LFO** until **PALIO DRUMS** appears. **K1** picks a sixteenth from 1–18. Turn **K2** for doum or **K3** for tek, right to add and left to clear. |
+| Keep a variation | Stop playback, press **SAVE**, turn **SELECT** to an empty user slot, then press **SAVE** again. An occupied slot shows **SAVE: REPLACE?**. Find saved variations under their genre in **PRESETS**. |
 
-## Credits
+## Build and contribute
 
-- **[fm1-base](https://github.com/charlesvestal/fm1-base)** by **Charles Vestal**: the FM-1 platform, simulator, build and
-  installer. MPL-2.0.
-- **[felucca-bsp](https://github.com/hugelton/felucca-bsp)** by **Leo Kuroshita** (Hügelton Instruments): the chip and board
-  support, the update loader, the rescue tools. MPL-2.0.
-- **ECHOFIELD** (the same author): the sample codec, the flasher, the screen mirror page and the lessons learned on
-  the FM-1's hardware.
+Initialize both pinned submodules before building. The native test path uses Bash, a C compiler with AddressSanitizer and UBSan, Node.js and Python 3 with Pillow.
 
-JAMTRACK is by **Philip Bos**. MIT; the drum samples are CC0. See [LICENSING.md](LICENSING.md).
+```sh
+git submodule update --init --recursive
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install Pillow
+bash tools/run_tests.sh
+```
 
-*M-VAVE and FM-1 are trademarks of their owners. JAMTRACK is an independent project, not affiliated with or endorsed by
-M-VAVE. Custom firmware is installed at your own risk.*
+For a browser build, activate Emscripten (`emcc` on PATH, 4.0.23 used here) and run `./tools/play_palio.sh --build-only`. Then `python3 -m http.server 8765 --bind 127.0.0.1 --directory app/build/emu` serves your rebuilt copy. `./tools/play_palio.sh` also builds and serves in one step when the compiler is available.
+
+When refreshing the bundled emulator, take the browser files from this public checkout’s `app/build/emu/`. Copy `index.html`, `app.wasm`, the JavaScript files and the `parts/` directory into `companion/emulator/`. Verify the exact bundled files with `python3 tools/check_palio_browser.py --bundled`. [Browser test prerequisites](docs/PHASE3.md#build-and-repeat-the-checks)
+
+| If you want to… | Start here |
+| --- | --- |
+| Add or inspect a factory jam | [Factory presets](app/factory.c) and [groove definitions](app/dsp/styles.h) |
+| Change timing or harmony | [Sequencer](app/dsp/seq.h), [theory](app/dsp/theory.h) and [rendered Palio test](app/tests/palio_test.c) |
+| Change a control or test panel behaviour | [FM-1 application](app/app.c) and [Palio panel scenario](app/tests/palio.txt) |
+| Repeat browser and target checks | [Build inputs, measured results and source references](docs/PHASE3.md) |
+
+Contributions should identify the preset, expected behaviour and the smallest reproducing sequence. For a rhythm change, give the meter, accent positions, quarter-note tempo and expected loop length. Include only music and assets you have permission to distribute.
+
+## Running on an FM-1
+
+The public Palio source has been cross-built for the FM-1. Start with the browser build to hear the exact arrangement distributed here. The bundled companion installer defaults to **upstream JAMTRACK v0.2.3**, which has 160 factory jams. Installing that package will not give you F161. For a target build, check the package’s source, the flash-chip support and the recovery plan for your unit. [Target build notes](docs/PHASE3.md#fm-1-target-cross-build) · [Hardware and recovery](docs/RECOVERY.md)
+
+## Sources and credits
+
+Kyriakos Papadopoulos maintains Magkiko on self-hosted GitLab. Its protected `main` branch is push-mirrored to public GitHub. [Primary repository](https://gitlab.nuclearlighters.net/products/magkiko) · [Public mirror](https://github.com/papadopouloskyriakos/magkiko)
+
+Philip Bos wrote JAMTRACK. Charles Vestal’s fm1-base and Hügelton Instruments’ felucca-bsp supply the simulator and FM-1 platform. The cover adapts the Piraeus Quartet photograph by an unknown author, distributed through Wikimedia Commons under the Free Art License. [JAMTRACK v0.2.3](https://github.com/Philip-Bos/jamtrack-fm1/tree/v0.2.3) · [Component and artwork licences](LICENSING.md)

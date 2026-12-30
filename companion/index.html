@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JAMTRACK Companion</title>
+<title>Magkiko · JAMTRACK Companion</title>
 <meta name="description" content="Edit, save and share jams for JAMTRACK, the backing-band firmware for the M-VAVE FM-1">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="jam.css">
@@ -21,7 +21,7 @@
     <span id="status" class="pill off">not connected</span>
     <button type="button" id="connect" class="primary">Connect the FM-1</button>
     <a class="btn" href="emulator/">Emulator</a>
-    <a class="btn" href="flasher/">Install / update</a>
+    <a class="btn" href="flasher/">Upstream JAMTRACK installer</a>
   </div>
 </header>
 
@@ -319,7 +319,7 @@
         <tr><td>HOME</td><td>PLAY: tempo, key, energy, tape</td></tr>
         <tr><td>EDIT</td><td>EDIT: the chords of part A or B</td></tr>
         <tr><td>ENV</td><td>SOUNDS → MIX → TONE → REVERB SENDS → OCTAVES</td></tr>
-        <tr><td>LFO</td><td>STYLES → MY LINE → FEEL → PART → FLOW</td></tr>
+        <tr><td>LFO</td><td>STYLES → PALIO DRUMS (Palio in 9/8) → MY LINE → FEEL → PART → FLOW</td></tr>
         <tr><td>FX</td><td>EFFECTS</td></tr>
         <tr><td>GLO</td><td>SONG → MIDI → SYSTEM → KEYS → USER KIT</td></tr>
       </table>
@@ -340,7 +340,7 @@
     <div class="card" id="g-jams">
       <h2>5 · Choosing a jam</h2>
       <p>A <b>jam</b> is a whole song: its two parts of chords, the key, the tempo, the players, the sounds, the mix and
-        the effects. JAMTRACK comes with <b>160 factory jams</b>, ten in each of 16 genres.</p>
+        the effects. Magkiko has <b>161 factory jams</b> across 16 genres. In FOLK, PALIO ZEIBEKIKO follows OLD MAPS.</p>
       <div class="g-gallery">
         <figure class="shot"><img src="guide/presets.png" width="240" height="240" alt="The PRESETS list: genre headings, jams and + NEW JAM" loading="lazy"><figcaption><b>PRESETS</b>: every jam, sorted by genre.</figcaption></figure>
         <figure class="shot"><img src="guide/generate.png" width="240" height="240" alt="A new jam generated: STATIC WAVES, INDIE POP" loading="lazy"><figcaption><b>ARP</b>: a new jam, made up on the spot.</figcaption></figure>
@@ -416,10 +416,10 @@
     <!-- ---------------------------------------------------------- groove -->
     <div class="card" id="g-groove">
       <h2>8 · How the band plays (LFO)</h2>
-      <p>Press <b>LFO</b> for the players' styles, then LFO again for the next page. <b>ARP</b> here picks new styles.</p>
+      <p>Press <b>LFO</b> for the players' styles, then LFO again for the next page. <b>ARP</b> here picks new styles. In PALIO DRUMS, K1 selects one of 18 sixteenths. Turn K2 for doum and K3 for tek, right to add a hit or left to clear it.</p>
       <div class="g-gallery">
         <figure class="shot"><img src="guide/styles.png" width="240" height="240" alt="STYLES: groove, bass line, chords, synth line" loading="lazy">
-          <figcaption><b>STYLES</b>: the drum groove (28), the bass line (24), how the chords are played (24) and the synth line (15, or MY LINE).</figcaption></figure>
+          <figcaption><b>STYLES</b>: the drum groove (29), the bass line (25), how the chords are played (25) and the synth line (15, or MY LINE).</figcaption></figure>
         <figure class="shot"><img src="guide/myline.png" width="240" height="240" alt="MY LINE: the piano roll" loading="lazy">
           <figcaption><b>MY LINE</b>: write the synth's notes yourself (<a href="#g-line">next chapter</a>).</figcaption></figure>
         <figure class="shot"><img src="guide/feel.png" width="240" height="240" alt="FEEL: swing, human, push, color" loading="lazy">
@@ -556,7 +556,7 @@
         <tr><th>Where</th><th>How many</th><th>Notes</th></tr>
         <tr><td>Your places on the FM-1</td><td><b>32 jams</b></td><td>U01–U32. Each one is a whole jam: both parts, the
           players, sounds, mix, effects and MY LINE. Updates keep them.</td></tr>
-        <tr><td>Factory jams</td><td><b>160</b></td><td>Built in, ten per genre. You can't overwrite them, but you can
+        <tr><td>Factory jams</td><td><b>161</b></td><td>Ten per genre, plus F161 in FOLK. You can't overwrite them, but you can
           change one and save it in one of your places.</td></tr>
         <tr><td>The jam you're on</td><td>1</td><td>Remembered at switch-off, unsaved changes too (once the band has been
           stopped a few seconds).</td></tr>
@@ -585,8 +585,8 @@
       </div>
       <table class="cc g-wide">
         <tr><th>Setting</th><th>What it does</th></tr>
-        <tr><td>SCALE</td><td>MAJOR, MINOR, DORIAN, MIXOLYDIAN, LYDIAN, PHRYGIAN or HARM MINOR. The chords follow (<a href="#g-chords">see Writing chords</a>).</td></tr>
-        <tr><td>TIME</td><td>4/4, 3/4, 6/8, 12/8, 2/4, 5/4 or 7/8. Every groove plays in all of them.</td></tr>
+        <tr><td>SCALE</td><td>MAJOR, MINOR, DORIAN, MIXOLYDIAN, LYDIAN, PHRYGIAN, HARM MINOR or HIJAZ. The chords follow (<a href="#g-chords">see Writing chords</a>).</td></tr>
+        <tr><td>TIME</td><td>4/4, 3/4, 6/8, 12/8, 2/4, 5/4, 7/8 or 9/8. Palio groups its nine eighths as 2+2+2+3.</td></tr>
         <tr><td>CLOCK IN</td><td>FOLLOW: when a MIDI clock comes in, the band follows its tempo. IGNORE: it keeps its own.</td></tr>
         <tr><td>CLOCK OUT</td><td>ON: the FM-1 sends its tempo to a computer over USB.</td></tr>
         <tr><td>CHANNEL</td><td>The MIDI channel it listens to: ALL, or 1–16.</td></tr>
@@ -642,12 +642,12 @@
         <tr><td>Jam</td><td>The whole jam on one page, live on the FM-1 as you change it: play and stop, generate, the
           chords (click them, or type them), the players, MY LINE's piano roll, the sounds, the mix and the effects.</td></tr>
         <tr><td>Library</td><td>Your 32 places on the FM-1 (load, save, rename, delete), your jams in this browser and as
-          files, a backup of everything, and the 160 factory jams.</td></tr>
+          files, a backup of everything, and the 161 factory jams.</td></tr>
         <tr><td>User kit</td><td>Drop any audio file on a drum. You hear it exactly as the FM-1 will play it, then send it.</td></tr>
         <tr><td>Screen</td><td>The FM-1's screen live on your computer, its panel clickable, and screenshots.</td></tr>
         <tr><td>Guide</td><td>You're reading it.</td></tr>
       </table>
-      <p><a href="flasher/">Install / update</a> puts JAMTRACK on the FM-1 (or the original firmware back). Updating keeps your jams, settings and user kit.</p>
+      <p>The bundled <a href="flasher/">JAMTRACK installer</a> defaults to the original upstream package. For the public Magkiko arrangement open the <a href="emulator/">emulator</a>.</p>
     </div>
 
     <!-- ---------------------------------------------------------- lists -->
@@ -655,16 +655,16 @@
       <h2>17 · Everything in the box</h2>
       <dl class="g-lists">
         <dt>16 genres</dt><dd>INDIE POP · DREAM POP · BEDROOM · INDIE FUNK · INDIE ROCK · FOLK · SOUL · CITY POP · ROCK · BLUES · HIP HOP · REGGAE · JAZZ · COUNTRY · SYNTH POP · BALLAD</dd>
-        <dt>28 grooves</dt><dd>STRAIGHT 8 · DREAMY · DISCO · HALF TIME · BOSSA · SHUFFLE · FUNK 16 · BALLAD · ROCK · MOTORIK · STOMP · TOMS · TRAIN · BOOM BAP · LO-FI · ONE DROP · JAZZ RIDE · MACHINE · PUNK · WALTZ · SHAKER · HALF SHUFFLE · BREAKBEAT · TRAP · NEW WAVE · AFROBEAT · MOTOWN · ROCKERS</dd>
-        <dt>24 bass lines</dt><dd>ROOT 8THS · MELODIC · OCTAVES · SPARSE · TRESILLO · FUNK 16 · WALKING · BOOGIE · TWO BEAT · WHOLE · HIP HOP · ONE DROP · MOTOWN · 16THS · PEDAL 1 · DISCO RUN · SYNCOPATED · ROCKERS · 808 SLIDE · ARPEGGIO · BOSSA · OFFBEAT · GALLOP · LOCKED</dd>
-        <dt>24 ways to play chords</dt><dd>HOLD · HALVES · QUARTERS · EIGHTHS · STRUM · FOLK STRUM · OFFBEAT · STABS · BOSSA · SCRATCH · FINGERPICK · ARPEGGIO · TRESILLO · BOOM-CHICK · CHARLESTON · PIANO POP · SKANK · GALLOP · 16TH STRUM · TRAVIS · ARP DOWN · AFRO · RIPPLE · BLOCKS</dd>
+        <dt>29 grooves</dt><dd>STRAIGHT 8 · DREAMY · DISCO · HALF TIME · BOSSA · SHUFFLE · FUNK 16 · BALLAD · ROCK · MOTORIK · STOMP · TOMS · TRAIN · BOOM BAP · LO-FI · ONE DROP · JAZZ RIDE · MACHINE · PUNK · WALTZ · SHAKER · HALF SHUFFLE · BREAKBEAT · TRAP · NEW WAVE · AFROBEAT · MOTOWN · ROCKERS · PALIO</dd>
+        <dt>25 bass lines</dt><dd>ROOT 8THS · MELODIC · OCTAVES · SPARSE · TRESILLO · FUNK 16 · WALKING · BOOGIE · TWO BEAT · WHOLE · HIP HOP · ONE DROP · MOTOWN · 16THS · PEDAL 1 · DISCO RUN · SYNCOPATED · ROCKERS · 808 SLIDE · ARPEGGIO · BOSSA · OFFBEAT · GALLOP · LOCKED · PALIO BASS</dd>
+        <dt>25 ways to play chords</dt><dd>HOLD · HALVES · QUARTERS · EIGHTHS · STRUM · FOLK STRUM · OFFBEAT · STABS · BOSSA · SCRATCH · FINGERPICK · ARPEGGIO · TRESILLO · BOOM-CHICK · CHARLESTON · PIANO POP · SKANK · GALLOP · 16TH STRUM · TRAVIS · ARP DOWN · AFRO · RIPPLE · BLOCKS · BAGLAMAS</dd>
         <dt>15 synth lines + MY LINE</dt><dd>OFF · PAD · ARP 8THS · ARP 16THS · HOOK · MELODY · COUNTER · PULSE · BELLS · STABS · OCTAVES · SEQUENCE · CHIMES · GATED · ARP UP · MY LINE</dd>
         <dt>10 bass sounds</dt><dd>FINGER · MUTED · PICK · SYNTH · SUB · UPRIGHT · FRETLESS · MOOG · ACID · 808 BASS</dd>
         <dt>23 chord &amp; synth sounds</dt><dd>RHODES · WURLI · CLEAN GTR · JANGLE · NYLON · ACOUSTIC · ORGAN · JUNO PAD · STRINGS · FELT KEYS · SOFT LEAD · SQUARE · POLYSYNTH · BELLS · VIBES · FLUTE · BRASS · PLUCK · PIANO · MARIMBA · HARP · CLAV · GLASS PAD</dd>
         <dt>4 leads, for the keys</dt><dd>SOLO LEAD · WHISTLE · BRIGHT LEAD · SAW LEAD</dd>
         <dt>11 drum kits</dt><dd>VINTAGE · STUDIO · ROOM · BRUSHES · LO-FI · ROCK · CAJON · LM-80 · RHYTHM BOX · 808 · USER</dd>
-        <dt>7 scales</dt><dd>MAJOR · MINOR · DORIAN · MIXOLYDIAN · LYDIAN · PHRYGIAN · HARM MINOR</dd>
-        <dt>7 time signatures</dt><dd>4/4 · 3/4 · 6/8 · 12/8 · 2/4 · 5/4 · 7/8</dd>
+        <dt>8 scales</dt><dd>MAJOR · MINOR · DORIAN · MIXOLYDIAN · LYDIAN · PHRYGIAN · HARM MINOR · HIJAZ</dd>
+        <dt>8 time signatures</dt><dd>4/4 · 3/4 · 6/8 · 12/8 · 2/4 · 5/4 · 7/8 · 9/8</dd>
         <dt>24 chord types</dt><dd>MAJ · m · dim · aug · sus2 · sus4 · maj7 · m7 · 7 · m7b5 · add9 · maj9 · m9 · 9 · 6 · m6 · 7sus4 · m11 · dim7 · mM7 · madd9 · 13 · 6/9 · 5 (and AUTO)</dd>
       </dl>
     </div>
@@ -680,7 +680,7 @@
         <tr><td>It says SAVING AT STOP</td><td>That's normal: stop the band and it's written.</td></tr>
         <tr><td>I changed a jam by accident</td><td>OCT- + OCT+ undoes a generate or load. Otherwise load the jam again from PRESETS without saving.</td></tr>
         <tr><td>The companion won't connect</td><td>Use Chrome, Edge or Opera on a computer, with a USB cable that carries data, and close other apps using the FM-1's MIDI.</td></tr>
-        <tr><td>Something worse</td><td>See <a href="https://github.com/Philip-Bos/jamtrack-fm1/blob/main/docs/RECOVERY.md">the recovery guide</a>. The original firmware is always one install away.</td></tr>
+        <tr><td>Something worse</td><td>See <a href="https://github.com/papadopouloskyriakos/magkiko/blob/main/docs/RECOVERY.md">the recovery guide</a>.</td></tr>
       </table>
     </div>
   </section>

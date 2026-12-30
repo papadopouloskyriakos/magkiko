@@ -1,20 +1,20 @@
 {
   "schema": 1,
   "id": "jamtrack",
-  "name": "JAMTRACK",
-  "author": "PhilipsKnobs",
+  "name": "Magkiko",
+  "author": "Kyriakos Papadopoulos",
   "license": "MIT",
-  "tagline": "a backing band for the FM-1",
-  "description": "JAMTRACK turns the FM-1 into a backing band to play over: drums, bass, chords and a synth line follow a chord progression written in Nashville numbers, in any key and time signature. Indie, dream pop, bedroom, funk, folk, rock, blues, hip hop and more; acoustic and vintage drum kits plus one of your own; parts A and B, fills, endings, tap tempo and MIDI clock in, START and STOP from a loop pedal. Jams save, and the companion web app edits them.",
+  "tagline": "Greek backing band for solo bouzouki",
+  "description": "A standalone bouzouki practice band for the M-VAVE FM-1. F161 adds an original eight-bar Palio Zeibekiko in D Hijaz with programmable 9/8 percussion, bass and short plucked chords to JAMTRACK's 160 factory jams.",
   "tags": ["groovebox", "arranger", "chords"],
-  "install": "https://philip-bos.github.io/jamtrack-fm1/flasher/",
-  "site": "https://philip-bos.github.io/jamtrack-fm1/",
-  "source": "https://github.com/Philip-Bos/jamtrack-fm1",
-  "screenshot": "docs/card.png",
+  "install": "https://github.com/papadopouloskyriakos/magkiko#running-on-an-fm-1",
+  "site": "https://github.com/papadopouloskyriakos/magkiko#play-in-your-browser",
+  "source": "https://github.com/papadopouloskyriakos/magkiko",
+  "screenshot": "docs/img/palio-home.png",
   "hardware": {
     "models": ["FM-1"],
     "flash": ["856014", "B36014"],
     "features": ["usb-audio-in", "velocity", "pressure", "screen-reader", "screen-mirror", "backup"]
   },
-  "credits": "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita, Hügelton Instruments), MPL-2.0."
+  "credits": "Based on JAMTRACK by Philip Bos (MIT), fm1-base by Charles Vestal and felucca-bsp by Leo Kuroshita, Hügelton Instruments (MPL-2.0)."
 }

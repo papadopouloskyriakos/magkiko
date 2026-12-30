@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """Play the generated WASM in headless Chromium with an outputless Web Audio context."""
+import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -61,12 +62,12 @@ window.colors = () => {
 """
 
 
-def main():
+def main(directory):
     if not __debug__:
         raise SystemExit("Run with Python assertions enabled.")
-    if not (EMU / "app.wasm").is_file():
+    if not (directory / "app.wasm").is_file():
         raise SystemExit("Build first with tools/play_palio.sh --build-only")
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=EMU)) as server, sync_playwright() as pw:
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=directory)) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(args=["--mute-audio", "--disable-audio-output", "--disable-background-networking"])
         try:
@@ -113,4 +114,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundled", action="store_true", help="check the public browser build shipped in a clone")
+    main(ROOT / "companion/emulator" if parser.parse_args().bundled else EMU)

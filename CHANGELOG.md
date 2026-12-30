@@ -1,5 +1,13 @@
 # Changelog
 
+## Magkiko · public Palio edition
+
+- Added F161 PALIO ZEIBEKIKO in D Hijaz. Its eight bars of 9/8 last 30 seconds at 72 quarter notes per minute.
+- Added an 18-step doum/tek editor, Palio bass and baglamas-style comping. The original 160 factory records keep their existing layout.
+- Fixed the preset browser overflow. Native and browser checks cover the new preset, loop timing, transposition and recall. [Verification notes](docs/PHASE3.md)
+
+The entries below are the upstream JAMTRACK release history.
+
 ## 0.2.3: lines that stay home
 
 - Fixed: the COUNTER synth line could climb round after round (in TUMBLEWEED by more than an octave), and after part B

@@ -1,38 +1,20 @@
-# If something goes wrong
+# FM-1 hardware and recovery
 
-Work down this list: each step is for an FM-1 the one before cannot reach.
+For the public browser edition, reopen the same local address and browser profile to return to your saved session. Everything below concerns a physical FM-1.
 
-## 1. The install stopped halfway
+## Identify the package and the unit
 
-The FM-1 stays in its **update loader** (dark screen, or UPDATING). Plug it back in, open the flasher (the companion's **Install / update** button, on a computer),
-press **Find the FM-1**: it says "the update loader", and **Resume** finishes the install. Nothing else is needed; the
-boot area was never touched.
+The public Palio target retains JAMTRACK’s USB and package identifiers. A product name, version string or file size alone cannot identify the arrangement inside. Record the source commit and digest of the exact package you intend to use. The local companion flasher starts with the **upstream 160-preset JAMTRACK v0.2.3 package**. The public Magkiko target is a separate build. [Public target build](PHASE3.md#fm-1-target-cross-build)
 
-## 2. JAMTRACK (or another firmware) does not start
+M-VAVE documents multiple FM-1 flash parts, including `856014` and `B36014`. Establish the actual chip and the compatibility of the exact build. Keep a verified full backup of that unit with its metadata in private storage. Export any user jams you want to carry between compatible JAMTRACK versions through the companion’s Library. [M-VAVE compatibility notice](https://forum.m-vave.com/topic/89) · [M-Flasher usage](https://github.com/tidelands/m-flasher/blob/main/docs/usage.md)
 
-After two failed starts the FM-1 opens **SAFE MODE**: no sound, USB on. The flasher finds it: install JAMTRACK again,
-or the stock firmware. In SAFE MODE, PLAY tries the firmware once more.
+## If an update was interrupted
 
-## 3. Back to M-VAVE's firmware
+| What you see | Where to start |
+| --- | --- |
+| Upstream JAMTRACK companion reports **the update loader** | Its **Resume** action is intended for an interrupted companion install. Check the package identity and which update path was in use before proceeding. |
+| The screen shows **SAFE MODE** | The pinned platform keeps USB available in safe mode. Use the recovery instructions for the running loader and the exact package. |
+| The instrument appears only in ROM download mode | Identify the FM-1 by product and USB port. Have the unit-specific full backup ready. Consult the maintained M-Flasher guide for supported recovery before selecting any operation. |
+| The goal is to return to stock | Obtain a compatible stock package and its instructions from M-VAVE. Preserve user data first. Stock firmware and JAMTRACK use different application data formats. |
 
-Download M-VAVE's FM-1 firmware (m-vave.com → Download → PC Firmware), then either the flasher's
-**Back to the stock firmware**, or M-VAVE's own updater **M-UPGRADE**. Jams kept by JAMTRACK may be lost:
-back them up first (companion → Library → Back up all as a file).
-
-## 4. Nothing answers on USB
-
-After four failed starts the chip enters its own update mode (the mask ROM's "UBOOT": it appears on USB as
-`WL80UBOOT1.00`, 4C4A:8057). From a Mac or Linux, felucca-bsp's rescue script puts stock firmware back with no extra
-hardware:
-
-    python3 -m venv ~/fm1-rescue && ~/fm1-rescue/bin/pip install pyusb libusb-package
-    sudo ~/fm1-rescue/bin/python base/bsp/tools/fm1_rescue.py V15.fwsc V16.fwsc            # checks, backs up, writes nothing
-    sudo ~/fm1-rescue/bin/python base/bsp/tools/fm1_rescue.py V15.fwsc V16.fwsc --write    # then writes stock
-
-It reads and saves the whole flash before anything, never writes the boot area, writes only the sectors that differ
-and reads everything back. Give it the stock packages you have; it picks the one matching the FM-1's boot area.
-
-## 5. Last resort
-
-[FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter) with an RP2040 board reads and writes the whole
-flash. Not needed so far by any FM-1 running a firmware built on felucca-bsp's update path.
+Upstream documents its loader, safe mode and last-resort board recovery separately. [JAMTRACK v0.2.3 recovery guide](https://github.com/Philip-Bos/jamtrack-fm1/blob/v0.2.3/docs/RECOVERY.md) · [M-VAVE downloads](https://www.m-vave.com/download)
